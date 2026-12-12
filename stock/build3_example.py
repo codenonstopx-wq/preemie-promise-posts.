@@ -8,6 +8,7 @@ CSS=f"""@font-face{{font-family:DMS;src:url('file://{GF}dmsans/DMSans[opsz,wght]
 @font-face{{font-family:Gloock;src:url('file://{CF}Gloock-Regular.ttf')}}
 @font-face{{font-family:Anton;src:url('file://{anton}')}}
 @font-face{{font-family:RHM;src:url('file://{CF}RedHatMono-Regular.ttf')}}
+@font-face{{font-family:ISR;src:url('file://{CF}InstrumentSerif-Regular.ttf')}}
 @font-face{{font-family:ISI;src:url('file://{CF}InstrumentSerif-Italic.ttf')}}
 @font-face{{font-family:Outfit;src:url('file://{CF}Outfit-Bold.ttf')}}
 html,body{{margin:0;background:transparent}}"""
@@ -52,6 +53,11 @@ def build(k,bg,ov,music,dark=-0.15,slow=False):
     parts=[]
     for i,(c,st,ln) in enumerate(bg):
         o=f'{W}seg/{k}_bg{i}.mp4'; pts='setpts=2*PTS,' if slow else ''
+        if c.startswith('FILE:'):
+            sh(f'ffmpeg -loglevel error -y -ss {st} -t {ln} -i {c[5:]} -vf "fps=30,format=yuv420p" -an -c:v libx264 -preset veryfast -crf 18 {o}'); parts.append(o); continue
+        if c.startswith('SPLIT:'):
+            a,bb=c[6:].split(',')
+            sh(f'ffmpeg -loglevel error -y -ss {st} -t {ln} -i {S}{a} -ss {st} -t {ln} -i {S}{bb} -filter_complex "[0:v]crop=1080:960,eq=brightness={dark}:saturation=0.8[t];[1:v]crop=1080:960,eq=brightness={dark}:saturation=0.8[b];[t][b]vstack,fps=30,format=yuv420p" -an -t {ln} -c:v libx264 -preset veryfast -crf 18 {o}'); parts.append(o); continue
         if c.startswith('COLOR:'):
             sh(f'ffmpeg -loglevel error -y -f lavfi -i color=c={c[6:]}:s=1080x1920:r=30:d={ln} -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p {o}'); parts.append(o); continue
         sh(f'ffmpeg -loglevel error -y -ss {st} -t {ln/2 if slow else ln} -i {S}{c} -vf "{pts}eq=brightness={dark}:saturation=0.8,fps=30,format=yuv420p" -t {ln} -an -c:v libx264 -preset veryfast -crf 18 {o}')
@@ -135,5 +141,30 @@ REELS.update({
     BATT(1,'Day 47, 3am pump',3)+BATT(12,'Vending machine coffee',3)+BATT(45,"Nurse says 'she had a great night'",3)+BATT(80,'Holding her for the first time',3)+BATT(100,'Going home day 💜',3.5),'calm.mp3',-0.3),
 'STAGES':lambda: build('STAGES',[('hospital-hallway.mp4',0,2.5),('monitor.mp4',0,3),('nicu-equipment.mp4',1,3),('parent-night-phone.mp4',4,3),('handwashing.mp4',3,3),('holding-hand.mp4',2,3)],
     STAGE(0,'',2.5)+STAGE(1,'Shock',3)+STAGE(2,'Learning every alarm',3)+STAGE(3,'Googling everything at 3am',3)+STAGE(4,"Knowing your nurse's schedule by heart",3)+STAGE(5,'Calling your baby a fighter and meaning it',3),'upbeat.wav',-0.3),
+})
+
+def BUB(n,dur):
+    msgs=['Room air.','Off the monitors.','Took a full bottle.','You get to take your baby home today.']
+    b=''.join(f'<div style="visibility:{"visible" if i<n else "hidden"};align-self:flex-start;max-width:760px;background:{"#8A56F0" if i==3 else "#fff"};color:{"#fff" if i==3 else "#2A1B4A"};font-family:DMS;font-weight:600;font-size:58px;line-height:1.15;padding:30px 42px;border-radius:48px 48px 48px 12px">{m}</div>' for i,m in enumerate(msgs))
+    return [(wrap(f'<div style="position:absolute;left:90px;right:90px;top:300px"><div style="font-family:DMS;font-weight:700;font-size:72px;line-height:1.08;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)">Words NICU parents wait months to hear</div><div style="display:flex;flex-direction:column;gap:34px;margin-top:90px">{b}</div></div>'),dur)]
+def LET(line,dur):
+    return [(wrap(f'<div style="position:absolute;left:110px;right:110px;top:420px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)"><div style="font-family:ISR;font-size:100px;line-height:1">To the NICU nurse who…</div>'+(f'<div style="font-family:ISI;font-size:84px;line-height:1.08;margin-top:70px;color:{CREAM}">{line}</div>' if line else '')+'</div>'),dur)]
+def XMAS(lbl,line,dur,hook=False):
+    if hook: inner=f'<div style="font-family:ISR;font-size:120px;line-height:1">{line}</div>'
+    else: inner=f'<div style="font-family:DMS;font-weight:600;font-size:46px;letter-spacing:8px;text-transform:uppercase;color:#E8DCF2">{lbl}</div><div style="font-family:ISR;font-size:104px;line-height:1.02;margin-top:30px">{line}</div>'
+    return [(wrap(f'<div style="position:absolute;left:100px;right:100px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6)">{inner}</div>'),dur)]
+def SPL(top,dos,dur,title=None,endline=None):
+    if title or endline:
+        t=title or endline
+        return [(wrap(f'<div style="position:absolute;inset:0;background:rgba(42,27,74,.82)"></div><div style="position:absolute;left:100px;right:100px;top:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Outfit;font-size:90px;line-height:1.05;color:#fff">{t}</div>'),dur)]
+    L=lambda s:f'<div style="font-family:DMS;font-weight:700;font-size:44px;letter-spacing:8px;color:#E8DCF2">{s}</div>'
+    tp=f'<div style="position:absolute;left:90px;right:90px;top:0;height:960px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">{L("DON&#39;T ASK")}<div style="font-family:Outfit;font-size:80px;line-height:1.05;margin-top:24px">{top}</div></div>'
+    bt=f'<div style="position:absolute;left:90px;right:90px;top:960px;height:960px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">'+(L("DO")+''.join(f'<div style="font-family:Outfit;font-size:80px;line-height:1.1;margin-top:18px">{d}</div>' for d in dos) if dos else '')+'</div>'
+    return [(wrap(f'{tp}<div style="position:absolute;left:0;right:0;top:956px;height:8px;background:#fff"></div>{bt}',"color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6);"),dur)]
+REELS.update({
+'WORDS':lambda: build('WORDS',[('tiny-hand.mp4',0,7),('holding-hand.mp4',1,9)],BUB(0,2)+BUB(1,2.5)+BUB(2,2.5)+BUB(3,2.5)+BUB(4,6.5),'calm.mp3',-0.3),
+'XMASHOME':lambda: build('XMASHOME',[('baby-incubator.mp4',0,4.2),('monitor.mp4',0,3.3),('FILE:/home/claude/rl/r3/seg/lights.mp4',0,8)],XMAS('','POV: your first Christmas home after the NICU',3,True)+XMAS('Last year','wires, beeps and a plastic box',4.5)+XMAS('This year','tree lights and finally home 🎄',8),'silentnight.wav',-0.4),
+'NURSE':lambda: build('NURSE',[('nurse-mother-bed.mp4',0,5),('holding-hand.mp4',2,5),('newborn-bw.mp4',0,6)],LET('',2)+LET('taught me to change a diaper through porthole doors',5)+LET('called my baby by name',4)+LET('remembered my coffee order',5),'calm.mp3',-0.42),
+'SUPPORT':lambda: build('SUPPORT',[('SPLIT:hospital-hallway.mp4,holding-hand.mp4',0,9.5),('SPLIT:parent-night-phone.mp4,tiny-hand.mp4',4,6.5)],SPL(0,0,2.8,title='How to support a friend with a baby in the NICU')+SPL("“When’s the baby coming home?”",[],3)+SPL("“When’s the baby coming home?”",['Drop off meals'],2)+SPL("“When’s the baby coming home?”",['Drop off meals','Gas cards'],2)+SPL("“When’s the baby coming home?”",['Drop off meals','Gas cards','Parking money'],3.2)+SPL(0,0,3,endline='Send this to their friends. 💜'),'calm.mp3',-0.3),
 })
 for k in (sys.argv[1:] or REELS): REELS[k]()
