@@ -167,4 +167,17 @@ REELS.update({
 'NURSE':lambda: build('NURSE',[('nurse-mother-bed.mp4',0,5),('holding-hand.mp4',2,5),('newborn-bw.mp4',0,6)],LET('',2)+LET('taught me to change a diaper through porthole doors',5)+LET('called my baby by name',4)+LET('remembered my coffee order',5),'calm.mp3',-0.42),
 'SUPPORT':lambda: build('SUPPORT',[('SPLIT:hospital-hallway.mp4,holding-hand.mp4',0,9.5),('SPLIT:parent-night-phone.mp4,tiny-hand.mp4',4,6.5)],SPL(0,0,2.8,title='How to support a friend with a baby in the NICU')+SPL("“When’s the baby coming home?”",[],3)+SPL("“When’s the baby coming home?”",['Drop off meals'],2)+SPL("“When’s the baby coming home?”",['Drop off meals','Gas cards'],2)+SPL("“When’s the baby coming home?”",['Drop off meals','Gas cards','Parking money'],3.2)+SPL(0,0,3,endline='Send this to their friends. 💜'),'calm.mp3',-0.3),
 })
+
+def THX(name,line,dur,first=False):
+    top='<div style="font-family:DMS;font-weight:600;font-size:40px;letter-spacing:8px;color:#E8DCF2">THIS CHRISTMAS, THANK YOU TO</div>'
+    body=(f'<div style="font-family:Gloock;font-size:128px;line-height:1.0;color:{CREAM};margin-top:60px">{name}</div>'+
+          (f'<div style="font-family:DMS;font-weight:500;font-size:50px;line-height:1.2;color:#fff;margin-top:44px">{line}</div>' if line else ''))
+    return [(wrap(f'<div style="position:absolute;left:100px;right:100px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.6)">{top}{body}</div>'),dur)]
+REELS.update({
+'THANKS':lambda: build('THANKS',[('FILE:/home/claude/rl/r3/seg/lights.mp4',0,4.4),('nurse-mother-bed.mp4',1,2.4),('holding-hand.mp4',2,2.4),('monitor.mp4',1,2.4),('hospital-hallway.mp4',1,2.4),('parent-night-phone.mp4',3,2.4),('FILE:/home/claude/rl/r3/seg/lights.mp4',4,3.6)],
+    THX('',None,0.01)[:0]+[(wrap('<div style="position:absolute;left:100px;right:100px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.6)"><div style="font-family:Gloock;font-size:120px;line-height:1.02;color:'+CREAM+'">To everyone who carried a NICU family this year</div><div style="font-family:DMS;font-weight:500;font-size:50px;color:#fff;margin-top:50px">thank you 🎄</div></div>'),2.2)]+
+    THX('NICU families','spending Christmas at the bedside',2.2)+THX('NICU nurses','working the holiday shift',2.4)+THX('Doctors and therapists','who never stop watching',2.4)+
+    THX('Social workers and lactation consultants','who answer every question',2.4)+THX('Volunteers and donors','who show up for families they\'ve never met',2.4)+THX('You','for caring about NICU families',2.4)+
+    [(wrap('<div style="position:absolute;left:100px;right:100px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.6)"><div style="font-family:Gloock;font-size:130px;line-height:1.02;color:'+CREAM+'">Merry Christmas</div><div style="font-family:DMS;font-weight:500;font-size:46px;color:#fff;margin-top:40px">from all of us at @preemie.promise 💜</div></div>'),3.2)],'silentnight.wav',-0.38),
+})
 for k in (sys.argv[1:] or REELS): REELS[k]()
